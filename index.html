@@ -226,7 +226,111 @@
 
 </section>
 
-<!-- Aqui incorporaremos el analisis de distribuciones -->
+<section>
+
+  <h2>Más allá de la media</h2>
+
+  <p>
+    Una tarifa media elevada podría deberse a unas
+    pocas reservas especialmente caras. Para comprobar
+    si el cambio de precios es más general, observamos
+    la distribución de las tarifas en enero y agosto.
+  </p>
+
+  <div id="grafico-distribucion"
+       class="grafico"
+       aria-label="Distribucion de tarifas en enero y agosto">
+  </div>
+
+  <p class="fuente">
+    La anchura de cada violín representa la
+    concentración relativa de las tarifas.
+    La línea central del diagrama de caja indica
+    la mediana. Pasa el cursor sobre las distribuciones
+    para consultar sus valores.
+  </p>
+
+  <p>
+    En enero, la mediana del hotel vacacional es de
+    45 €, frente a los 78,30 € del hotel urbano.
+    En agosto sucede lo contrario: la mediana del
+    Resort Hotel alcanza aproximadamente los 198 €,
+    frente a los 115 € del City Hotel.
+  </p>
+
+  <p class="transicion">
+    El cambio no se aprecia únicamente en las medias:
+    también se refleja en las tarifas centrales de
+    las reservas.
+  </p>
+
+</section>
+
+<section>
+
+  <h2>El precio depende también del calendario</h2>
+
+  <p>
+    La comparación anual sugería que el hotel urbano
+    era más caro. Sin embargo, observar las tarifas
+    mes a mes nos ha permitido descubrir una realidad
+    diferente durante el verano.
+  </p>
+
+  <div style="
+    border-left: 5px solid #326b97;
+    padding: 20px 26px;
+    background: #e7eef3;
+    font-family: Georgia, serif;
+    font-size: 26px;
+    margin: 30px 0;
+  ">
+    Las medias anuales pueden ocultar diferencias
+    estacionales decisivas. Para comprender los
+    precios hoteleros, importa tanto el destino
+    como el momento del año.
+  </div>
+
+  <p>
+    Comparar las tarifas por temporadas ofrece una
+    perspectiva más completa del comportamiento de
+    estos dos hoteles y permite identificar diferencias
+    que pasarían desapercibidas en un análisis agregado.
+  </p>
+
+  <details style="margin-top: 40px;">
+    <summary style="cursor: pointer; font-weight: bold;">
+      Sobre los datos y sus limitaciones
+    </summary>
+
+    <p>
+      La historia analiza 55.767 reservas de dos hoteles
+      de Portugal correspondientes a 2016, el único año
+      natural completo de los datos disponibles.
+    </p>
+
+    <p>
+      Se han aplicado filtros para excluir tarifas
+      no positivas, valores extremos y reservas con
+      datos operativos anómalos.
+    </p>
+
+    <p>
+      Los precios corresponden a la tarifa media diaria
+      de las reservas, incluidas las canceladas, y no
+      representan necesariamente ingresos efectivos.
+    </p>
+
+    <p>
+      Los resultados se limitan a los dos hoteles
+      estudiados y al periodo analizado. Factores como
+      el tipo de habitación, el canal de reserva o
+      el perfil del cliente también pueden influir
+      en las diferencias observadas.
+    </p>
+  </details>
+
+</section>
   <footer>
     Fuente de datos: Hotel Booking Demand.
     Análisis de reservas de 2016.
@@ -445,6 +549,109 @@
           actualizarGraficoMensual
         );
 
+          const distribuciones = [
+        "City Hotel",
+        "Resort Hotel"
+      ].map(hotel => {
+
+        const registros = datos.distribucion
+          .filter(d => d.hotel === hotel);
+
+        const mesesDistribucion = [];
+        const tarifasDistribucion = [];
+
+        registros.forEach(registro => {
+
+          const mes =
+            registro.arrival_date_month === "January"
+              ? "Enero"
+              : "Agosto";
+
+          registro.tarifas.forEach(tarifa => {
+            mesesDistribucion.push(mes);
+            tarifasDistribucion.push(tarifa);
+          });
+        });
+
+        return {
+          type: "violin",
+          name: hotel,
+
+          x: mesesDistribucion,
+          y: tarifasDistribucion,
+
+          legendgroup: hotel,
+          scalegroup: hotel,
+
+          scalemode: "width",
+          spanmode: "hard",
+
+          line: {
+            color: colores[hotel],
+            width: 2
+          },
+
+          fillcolor: hotel === "City Hotel"
+            ? "rgba(50,107,151,0.30)"
+            : "rgba(196,117,53,0.30)",
+
+          box: {
+            visible: true
+          },
+
+          points: false
+        };
+      });
+
+      Plotly.newPlot(
+        "grafico-distribucion",
+        distribuciones,
+        {
+          height: 480,
+          violinmode: "group",
+
+          margin: {
+            l: 65,
+            r: 25,
+            t: 60,
+            b: 55
+          },
+
+          xaxis: {
+            categoryorder: "array",
+            categoryarray: ["Enero", "Agosto"],
+            fixedrange: true
+          },
+
+          yaxis: {
+            title: "Tarifa diaria (€)",
+            range: [0, 400],
+            gridcolor: "#eeeeee",
+            fixedrange: true
+          },
+
+          legend: {
+            orientation: "h",
+            x: 0,
+            y: 1.12,
+            itemclick: false,
+            itemdoubleclick: false
+          },
+
+          font: {
+            family: "Arial",
+            color: "#202e3a"
+          },
+
+          paper_bgcolor: "#ffffff",
+          plot_bgcolor: "#ffffff"
+        },
+        {
+          responsive: true,
+          displayModeBar: false
+        }
+      );
+      
     } catch (error) {
       document.getElementById("grafico-anual").textContent =
         "No ha sido posible cargar el gráfico.";
