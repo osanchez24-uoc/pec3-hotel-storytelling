@@ -164,8 +164,69 @@
     </p>
   </section>
 
-  <!-- Aqui incorporaremos los siguientes bloques narrativos -->
+  <section>
 
+  <h2>Llega el verano y todo cambia</h2>
+
+  <p>
+    Al observar los precios mes a mes, descubrimos
+    que los dos hoteles no siguen el mismo ritmo.
+    Mientras el hotel urbano mantiene unas tarifas
+    relativamente estables, el hotel vacacional
+    experimenta un marcado incremento durante el verano.
+  </p>
+
+  <p>
+    En julio y agosto, el Resort Hotel supera las
+    tarifas del City Hotel, invirtiendo la tendencia
+    observada en la comparación anual.
+  </p>
+
+  <label for="metrica">
+    Medida estadística:
+  </label>
+
+  <select id="metrica" style="
+    padding: 10px 16px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    font-size: 15px;
+    background: white;
+    margin-left: 10px;
+  ">
+    <option value="media">Media</option>
+    <option value="mediana">Mediana</option>
+  </select>
+
+  <div id="grafico-mensual"
+       class="grafico"
+       aria-label="Evolucion mensual de las tarifas">
+  </div>
+
+  <p class="fuente">
+    Fuente: Hotel Booking Demand. Reservas de 2016.
+    Utiliza el selector para comparar media y mediana.
+  </p>
+
+  <p style="
+    font-size: 26px;
+    padding: 24px;
+    background: #f0e2d2;
+    border-left: 5px solid #c47535;
+  ">
+    En agosto, la tarifa media del Resort Hotel
+    alcanza aproximadamente <strong>193 €</strong>,
+    frente a los <strong>120 €</strong> del City Hotel.
+  </p>
+
+  <p class="transicion">
+    ¿Se trata de unas pocas reservas excepcionalmente
+    caras o de un cambio más general en los precios?
+  </p>
+
+</section>
+
+<!-- Aqui incorporaremos el analisis de distribuciones -->
   <footer>
     Fuente de datos: Hotel Booking Demand.
     Análisis de reservas de 2016.
