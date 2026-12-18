@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Cuando el verano cambia las reglas del precio</title>
+
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+  <style>
+    :root {
+      --fondo: #f7f5ef;
+      --texto: #202e3a;
+      --secundario: #52616b;
+      --city: #326b97;
+      --resort: #c47535;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: Arial, sans-serif;
+      line-height: 1.8;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: auto;
+      padding: 28px;
+    }
+
+    header {
+      padding: 70px 0 45px;
+      border-bottom: 1px solid #d5d5d5;
+    }
+
+    h1, h2 {
+      font-family: Georgia, serif;
+      line-height: 1.2;
+    }
+
+    h1 {
+      font-size: clamp(42px, 7vw, 78px);
+      margin: 20px 0;
+      max-width: 850px;
+    }
+
+    h2 {
+      font-size: clamp(28px, 4vw, 40px);
+    }
+
+    .contexto {
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--secundario);
+    }
+
+    .entradilla {
+      font-size: 24px;
+      color: var(--secundario);
+      max-width: 750px;
+    }
+
+    section {
+      padding: 45px 0;
+      border-bottom: 1px solid #d5d5d5;
+    }
+
+    p {
+      max-width: 750px;
+      font-size: 18px;
+    }
+
+    .grafico {
+      width: 100%;
+      background: white;
+      border-radius: 12px;
+      margin: 30px 0;
+    }
+
+    .fuente {
+      color: var(--secundario);
+      font-size: 13px;
+    }
+
+    .transicion {
+      font-size: 23px;
+      font-family: Georgia, serif;
+      font-style: italic;
+    }
+
+    footer {
+      padding: 30px 0;
+      font-size: 14px;
+      color: var(--secundario);
+    }
+  </style>
+</head>
+
+<body>
+<main>
+
+  <header>
+    <div class="contexto">
+      Portugal · Tarifas hoteleras · 2016
+    </div>
+
+    <h1>Cuando el verano cambia las reglas del precio</h1>
+
+    <p class="entradilla">
+      Dos hoteles, dos destinos y una diferencia de
+      precios que cambia con el calendario.
+    </p>
+  </header>
+
+  <section>
+    <h2>Dos destinos, dos formas de viajar</h2>
+
+    <p>
+      Lisboa y el Algarve representan dos formas
+      diferentes de descubrir Portugal: el turismo
+      urbano y las escapadas vacacionales.
+    </p>
+
+    <p>
+      Para comprender cómo se comportan sus precios,
+      analizamos las tarifas medias diarias de
+      las reservas de un hotel urbano y un hotel
+      vacacional durante 2016.
+    </p>
+  </section>
+
+  <section>
+    <h2>¿Es realmente más caro el hotel urbano?</h2>
+
+    <p>
+      Si observamos las tarifas del conjunto del año,
+      el hotel urbano presenta un precio medio superior
+      al del hotel vacacional.
+    </p>
+
+    <div id="grafico-anual"
+         class="grafico"
+         aria-label="Comparacion de tarifas medias anuales">
+    </div>
+
+    <p class="fuente">
+      Fuente: Hotel Booking Demand. Reservas de 2016.
+    </p>
+
+    <p class="transicion">
+      Pero esta comparación anual no cuenta toda la historia.
+      ¿Qué ocurre si seguimos la evolución de los precios
+      mes a mes?
+    </p>
+  </section>
+
+  <!-- Aqui incorporaremos los siguientes bloques narrativos -->
+
+  <footer>
+    Fuente de datos: Hotel Booking Demand.
+    Análisis de reservas de 2016.
+  </footer>
+
+</main>
+
+<script>
+  const colores = {
+    "City Hotel": "#326b97",
+    "Resort Hotel": "#c47535"
+  };
+
+  const formatoEuro = new Intl.NumberFormat("es-ES", {
+    style: "currency",
+    currency: "EUR"
+  });
+
+  async function iniciar() {
+    try {
+      const respuesta = await fetch("./datos.json");
+
+      if (!respuesta.ok) {
+        throw new Error("No se pudo cargar datos.json");
+      }
+
+      const datos = await respuesta.json();
+
+      Plotly.newPlot("grafico-anual", [{
+        type: "bar",
+        orientation: "h",
+
+        x: datos.anual.map(d => d.media),
+        y: datos.anual.map(d => d.hotel),
+
+        marker: {
+          color: datos.anual.map(d => colores[d.hotel])
+        },
+
+        text: datos.anual.map(
+          d => formatoEuro.format(d.media)
+        ),
+
+        textposition: "outside",
+        cliponaxis: false,
+
+        customdata: datos.anual.map(
+          d => d.reservas
+        ),
+
+        hovertemplate:
+          "%{y}<br>" +
+          "ADR media: %{x:.2f} €<br>" +
+          "Reservas: %{customdata}" +
+          "<extra></extra>"
+      }], {
+        height: 300,
+
+        margin: {
+          l: 115,
+          r: 45,
+          t: 35,
+          b: 55
+        },
+
+        xaxis: {
+          range: [0, 130],
+          title: "Tarifa media diaria (€)",
+          gridcolor: "#eeeeee"
+        },
+
+        yaxis: {
+          autorange: "reversed"
+        },
+
+        font: {
+          family: "Arial",
+          color: "#202e3a"
+        },
+
+        paper_bgcolor: "#ffffff",
+        plot_bgcolor: "#ffffff"
+      }, {
+        responsive: true,
+        displayModeBar: false
+      });
+
+    } catch (error) {
+      document.getElementById("grafico-anual").textContent =
+        "No ha sido posible cargar el gráfico.";
+      console.error(error);
+    }
+  }
+
+  iniciar();
+</script>
+
+</body>
+</html>
