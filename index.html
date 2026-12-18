@@ -313,6 +313,137 @@
         responsive: true,
         displayModeBar: false
       });
+            const meses = [
+        "Ene", "Feb", "Mar", "Abr",
+        "May", "Jun", "Jul", "Ago",
+        "Sep", "Oct", "Nov", "Dic"
+      ];
+
+      function actualizarGraficoMensual() {
+
+        const metrica =
+          document.getElementById("metrica").value;
+
+        const series = [
+          "City Hotel",
+          "Resort Hotel"
+        ].map(hotel => {
+
+          const registros = datos.mensual
+            .filter(d => d.hotel === hotel)
+            .sort((a, b) => a.mes - b.mes);
+
+          return {
+            type: "scatter",
+            mode: "lines+markers",
+            name: hotel,
+
+            x: registros.map(d => d.mes),
+            y: registros.map(d => d[metrica]),
+
+            line: {
+              color: colores[hotel],
+              width: 3
+            },
+
+            marker: {
+              size: 8
+            },
+
+            customdata: registros.map(d => [
+              meses[d.mes - 1],
+              d.reservas
+            ]),
+
+            hovertemplate:
+              "%{customdata[0]}<br>" +
+              "%{y:.2f} €<br>" +
+              "Reservas: %{customdata[1]}" +
+              "<extra>%{fullData.name}</extra>"
+          };
+        });
+
+        Plotly.react("grafico-mensual", series, {
+
+          height: 440,
+
+          margin: {
+            l: 65,
+            r: 25,
+            t: 65,
+            b: 55
+          },
+
+          xaxis: {
+            tickmode: "array",
+            tickvals: [1,2,3,4,5,6,7,8,9,10,11,12],
+            ticktext: meses,
+            range: [0.7, 12.3],
+            fixedrange: true
+          },
+
+          yaxis: {
+            title: "Tarifa diaria (€)",
+            range: [0, 220],
+            gridcolor: "#eeeeee",
+            fixedrange: true
+          },
+
+          shapes: [{
+            type: "rect",
+            xref: "x",
+            yref: "paper",
+            x0: 6.5,
+            x1: 8.5,
+            y0: 0,
+            y1: 1,
+            fillcolor: "#c47535",
+            opacity: 0.12,
+            line: { width: 0 },
+            layer: "below"
+          }],
+
+          annotations: [{
+            x: 7.5,
+            y: 1,
+            xref: "x",
+            yref: "paper",
+            text: "Julio y agosto",
+            showarrow: false,
+            yshift: 12
+          }],
+
+          legend: {
+            orientation: "h",
+            x: 0,
+            y: 1.17,
+            itemclick: false,
+            itemdoubleclick: false
+          },
+
+          hovermode: "x unified",
+
+          font: {
+            family: "Arial",
+            color: "#202e3a"
+          },
+
+          paper_bgcolor: "#ffffff",
+          plot_bgcolor: "#ffffff"
+
+        }, {
+          responsive: true,
+          displayModeBar: false
+        });
+      }
+
+      actualizarGraficoMensual();
+
+      document.getElementById("metrica")
+        .addEventListener(
+          "change",
+          actualizarGraficoMensual
+        );
 
     } catch (error) {
       document.getElementById("grafico-anual").textContent =
